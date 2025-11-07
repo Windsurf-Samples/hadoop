@@ -98,10 +98,15 @@ public class ITestS3AConcurrentOps extends S3AScaleTestBase {
 
   @AfterEach
   public void teardown() throws Exception {
-    super.teardown();
-    if (auxFs != null) {
-      auxFs.delete(testRoot, true);
-      auxFs.close();
+    try {
+      super.teardown();
+      if (auxFs != null) {
+        auxFs.delete(testRoot, true);
+      }
+    } finally {
+      if (auxFs != null) {
+        auxFs.close();
+      }
     }
   }
 
@@ -156,9 +161,10 @@ public class ITestS3AConcurrentOps extends S3AScaleTestBase {
       LOG.info("Deadlock may have occurred if nothing else is logged" +
           " or the test times out");
       for (int i = 0; i < concurrentRenames; i++) {
-        assertTrue(futures[i].get(), "No future " + i);
-        assertPathExists("target path", target[i]);
-        assertPathDoesNotExist("source path", source[i]);
+        assertTrue(futures[i].get(),
+            String.format("Rename operation %d failed to complete successfully", i));
+        assertPathExists("Renamed target path " + target[i], target[i]);
+        assertPathDoesNotExist("Original source path " + source[i] + " should be deleted", source[i]);
       }
       LOG.info("All tasks have completed successfully");
     } finally {
