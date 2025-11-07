@@ -1328,16 +1328,349 @@ time bin/hadoop jar $CLOUDSTORE bandwidth 64M $BUCKET/testfile
 
 * Whatever applications you have which use S3A: build and run them before the upgrade,
 Then see if complete successfully in roughly the same time once the upgrade is applied.
-* Test any third-party endpoints you have access to.
 * Try different regions (especially a v4 only region), and encryption settings.
 * Any performance tests you have can identify slowdowns, which can be a sign
   of changed behavior in the SDK (especially on stream reads and writes).
-* If you can, try to test in an environment where a proxy is needed to talk
-to AWS services.
 * Try and get other people, especially anyone with their own endpoints,
   apps or different deployment environments, to run their own tests.
-* Run the load tests, especially `ILoadTestS3ABulkDeleteThrottling`.
 * Checkout cloudstore, build it against your version of hadoop, then use its CLI to run some commands (`storediag` etc)
+
+#### Testing with Third-Party S3-Compatible Endpoints
+
+Testing against third-party S3-compatible object stores is important to ensure compatibility
+beyond AWS S3. See the [Testing against non-AWS S3 Stores](#alternate_s3) section and the
+[Third Party Stores](third_party_stores.html) documentation for comprehensive information.
+
+The core configuration requirements for third-party endpoints are:
+
+```xml
+<property>
+  <name>fs.s3a.endpoint</name>
+  <value>https://endpoint.example.com</value>
+</property>
+
+<property>
+  <name>fs.s3a.endpoint.region</name>
+  <value>custom-region</value>
+  <description>Any value except: sdk, auto, ec2</description>
+</property>
+
+<property>
+  <name>fs.s3a.path.style.access</name>
+  <value>true</value>
+</property>
+```
+
+**Example: MinIO Configuration**
+
+```xml
+<property>
+  <name>fs.s3a.endpoint</name>
+  <value>http://localhost:9000</value>
+</property>
+
+<property>
+  <name>fs.s3a.endpoint.region</name>
+  <value>us-east-1</value>
+</property>
+
+<property>
+  <name>fs.s3a.path.style.access</name>
+  <value>true</value>
+</property>
+
+<property>
+  <name>fs.s3a.connection.ssl.enabled</name>
+  <value>false</value>
+</property>
+```
+
+**Example: Dell ECS Configuration**
+
+```xml
+<property>
+  <name>fs.s3a.endpoint.region</name>
+  <value>dell</value>
+</property>
+
+<property>
+  <name>fs.s3a.path.style.access</name>
+  <value>true</value>
+</property>
+
+<property>
+  <name>fs.s3a.create.conditional.enabled</name>
+  <value>false</value>
+</property>
+
+<property>
+  <name>fs.s3a.bucket.request.md5.header</name>
+  <value>true</value>
+</property>
+
+<property>
+  <name>fs.s3a.checksum.generation</name>
+  <value>false</value>
+</property>
+```
+
+**Example: Google Cloud Storage Configuration**
+
+```xml
+<property>
+  <name>fs.s3a.endpoint</name>
+  <value>https://storage.googleapis.com</value>
+</property>
+
+<property>
+  <name>fs.s3a.endpoint.region</name>
+  <value>gcs</value>
+</property>
+
+<property>
+  <name>fs.s3a.path.style.access</name>
+  <value>true</value>
+</property>
+
+<property>
+  <name>fs.s3a.list.version</name>
+  <value>1</value>
+</property>
+
+<property>
+  <name>fs.s3a.multiobjectdelete.enable</name>
+  <value>false</value>
+</property>
+
+<property>
+  <name>fs.s3a.checksum.generation</name>
+  <value>false</value>
+</property>
+```
+
+When testing third-party endpoints, you typically need to disable AWS-specific features:
+
+```xml
+<property>
+  <name>test.fs.s3a.encryption.enabled</name>
+  <value>false</value>
+</property>
+
+<property>
+  <name>test.fs.s3a.sts.enabled</name>
+  <value>false</value>
+</property>
+
+<property>
+  <name>test.fs.s3a.create.storage.class.enabled</name>
+  <value>false</value>
+</property>
+
+<property>
+  <name>test.fs.s3a.create.create.acl.enabled</name>
+  <value>false</value>
+</property>
+```
+
+#### Testing with Proxy Configuration
+
+Testing S3A in environments that require HTTP/HTTPS proxies is important for enterprise deployments.
+The S3A connector supports comprehensive proxy configuration. For complete proxy documentation,
+see the [Proxy Settings](connecting.html#proxies) section.
+
+**Basic Proxy Configuration**
+
+For a simple HTTP proxy:
+
+```xml
+<property>
+  <name>fs.s3a.proxy.host</name>
+  <value>proxy.example.com</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.port</name>
+  <value>8080</value>
+</property>
+```
+
+**HTTPS Proxy Configuration**
+
+For an HTTPS proxy:
+
+```xml
+<property>
+  <name>fs.s3a.proxy.host</name>
+  <value>proxy.example.com</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.port</name>
+  <value>8443</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.ssl.enabled</name>
+  <value>true</value>
+</property>
+```
+
+**Authenticated Proxy Configuration**
+
+For proxies requiring authentication:
+
+```xml
+<property>
+  <name>fs.s3a.proxy.host</name>
+  <value>proxy.example.com</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.port</name>
+  <value>8080</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.username</name>
+  <value>proxy-user</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.password</name>
+  <value>proxy-password</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.domain</name>
+  <value>DOMAIN</value>
+</property>
+
+<property>
+  <name>fs.s3a.proxy.workstation</name>
+  <value>WORKSTATION</value>
+</property>
+```
+
+**Proxy Testing Considerations**
+
+When testing through proxies, you may need to adjust timeout settings:
+
+```xml
+<property>
+  <name>fs.s3a.connection.timeout</name>
+  <value>200000</value>
+  <description>Increase if proxy connections are slow</description>
+</property>
+
+<property>
+  <name>fs.s3a.connection.establish.timeout</name>
+  <value>30000</value>
+</property>
+
+<property>
+  <name>fs.s3a.connection.request.timeout</name>
+  <value>60000</value>
+</property>
+```
+
+Proxies can sometimes cause issues with connection pooling. If you experience problems,
+experiment with the `fs.s3a.connection.ttl` setting to limit connection reuse.
+
+#### Running the Load Test Suite
+
+The load test suite is designed to stress-test AWS services by generating high request volumes
+that may trigger service throttling. These tests help verify that the S3A client handles
+throttling correctly and provide performance metrics under load conditions.
+
+**Important Warnings:**
+* Load tests may trigger throttling that affects other users in the same AWS account and region
+* Load tests can generate higher AWS costs due to the volume of operations
+* Load tests should be run in isolation, preferably in a dedicated test account
+* Do not run load tests in production environments or on shared AWS accounts without coordination
+
+**Available Load Tests**
+
+The load test suite consists of three test classes, all prefixed with `ILoadTest`:
+
+1. **ILoadTestS3ABulkDeleteThrottling**
+   * Tests bulk delete operations under high load to trigger S3 throttling
+   * Uses 20 concurrent threads to issue delete requests
+   * Tests 25,000 objects with different configurations:
+     - Small page size (default bulk delete page size)
+     - Maximum page size (1000 objects per request)
+     - With and without AWS SDK internal throttling enabled
+   * Generates CSV files with timing data and throttling statistics
+   * Helps verify bulk delete performance and throttling behavior
+
+2. **ILoadTestSessionCredentials**
+   * Tests AWS STS credential fetching under high load
+   * Uses 100 concurrent threads to request session credentials
+   * Designed to trigger STS service throttling
+   * Helps understand STS service limits and throttling behavior
+   * Important for delegation token functionality testing
+   * Note: STS throttling is per-account and recovers quickly
+
+3. **ILoadTestRoleCredentials**
+   * Tests AWS STS AssumeRole operations under high load
+   * Extends ILoadTestSessionCredentials with role assumption binding
+   * Uses the same threading model (100 threads)
+   * Helps verify assume role performance and throttling
+
+**Running the Load Tests**
+
+Load tests do not run automatically with regular test suites. They must be explicitly executed:
+
+```bash
+mvn verify -Dtest=skip -Dit.test=ILoadTest\*
+```
+
+To run a specific load test:
+
+```bash
+mvn verify -Dtest=skip -Dit.test=ILoadTestS3ABulkDeleteThrottling
+mvn verify -Dtest=skip -Dit.test=ILoadTestSessionCredentials
+mvn verify -Dtest=skip -Dit.test=ILoadTestRoleCredentials
+```
+
+**Prerequisites**
+
+* Valid AWS credentials configured in `auth-keys.xml`
+* S3 bucket configured for testing
+* For credential tests: delegation token support enabled
+* For role tests: IAM role configured in `fs.s3a.assumed.role.arn`
+* Sufficient AWS account permissions for high-volume operations
+
+**Expected Outcomes**
+
+* Test execution generates CSV files in the test output directory with detailed timing data
+* Console output includes statistics on:
+  - Total requests issued
+  - Number of throttled requests
+  - Min/max/average response times
+  - Effective operations per second
+* Tests may take several minutes to complete
+* Some throttling is expected and normal - it's what the tests are designed to trigger
+
+**Configuration Options**
+
+The bulk delete load test accepts configuration:
+
+```xml
+<property>
+  <name>fs.s3a.experimental.aws.internal.throttling</name>
+  <value>true</value>
+  <description>Enable AWS SDK internal throttling</description>
+</property>
+
+<property>
+  <name>fs.s3a.bulk.delete.page.size</name>
+  <value>250</value>
+  <description>Number of objects per bulk delete request</description>
+</property>
+```
+
+For more information on load tests, see the [Load Tests](#load) section and read the Javadocs
+in the test source files before executing
 
 ### Dealing with Deprecated APIs and New Features
 
