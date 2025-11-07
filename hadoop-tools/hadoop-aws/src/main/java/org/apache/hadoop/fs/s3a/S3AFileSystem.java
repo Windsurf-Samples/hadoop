@@ -757,9 +757,11 @@ public class S3AFileSystem extends FileSystem implements StreamCapabilities,
       if (isCSEEnabled) {
         blockOutputActiveBlocks = 1;
       }
-      LOG.debug("Using S3ABlockOutputStream with buffer = {}; block={};" +
-              " queue limit={}; multipart={}",
-          blockOutputBuffer, partSize, blockOutputActiveBlocks, isMultipartUploadEnabled);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("Using S3ABlockOutputStream with buffer = {}; block={};" +
+                " queue limit={}; multipart={}",
+            blockOutputBuffer, partSize, blockOutputActiveBlocks, isMultipartUploadEnabled);
+      }
       // verify there's no S3Guard in the store config.
       checkNoS3Guard(this.getUri(), getConf());
 
@@ -1438,8 +1440,10 @@ public class S3AFileSystem extends FileSystem implements StreamCapabilities,
         abortOutstandingMultipartUploads(purgeDuration.getSeconds());
       } catch (AccessDeniedException e) {
         instrumentation.errorIgnored();
-        LOG.debug("Failed to purge multipart uploads against {}," +
-            " FS may be read only", bucket);
+        if (LOG.isDebugEnabled()) {
+          LOG.debug("Failed to purge multipart uploads against {}," +
+              " FS may be read only", bucket);
+        }
       }
     }
   }
@@ -3458,9 +3462,11 @@ public class S3AFileSystem extends FileSystem implements StreamCapabilities,
         } else {
           // Multi object deletion of more than 1000 keys is not supported
           // by s3. So we are paging the keys by page size.
-          LOG.debug("Partitioning the keys to delete as it is more than " +
-                  "page size. Number of keys: {}, Page size: {}",
-                  keysToDelete.size(), pageSize);
+          if (LOG.isDebugEnabled()) {
+            LOG.debug("Partitioning the keys to delete as it is more than " +
+                    "page size. Number of keys: {}, Page size: {}",
+                    keysToDelete.size(), pageSize);
+          }
           for (List<ObjectIdentifier> batchOfKeysToDelete :
                   Lists.partition(keysToDelete, pageSize)) {
             deleteObjects(getRequestFactory()

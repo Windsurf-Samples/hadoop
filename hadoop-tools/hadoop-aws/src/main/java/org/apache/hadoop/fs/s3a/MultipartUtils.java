@@ -189,9 +189,11 @@ public final class MultipartUtils {
 
         ListMultipartUploadsRequest request = requestBuilder.build();
 
-        LOG.debug("[{}], Requesting next {} uploads prefix {}, " +
-            "next key {}, next upload id {}", listCount, maxKeys, prefix,
-            request.keyMarker(), request.uploadIdMarker());
+        if (LOG.isDebugEnabled()) {
+          LOG.debug("[{}], Requesting next {} uploads prefix {}, " +
+              "next key {}, next upload id {}", listCount, maxKeys, prefix,
+              request.keyMarker(), request.uploadIdMarker());
+        }
         listCount++;
 
         listing = invoker.retry("listMultipartUploads", prefix, true,

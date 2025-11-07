@@ -251,10 +251,12 @@ public class S3AInputStream extends ObjectInputStream implements CanSetReadahead
 
     contentRangeFinish = calculateRequestLimit(getInputPolicy(), targetPos,
         length, getContentLength(), readahead);
-    LOG.debug("reopen({}) for {} range[{}-{}], length={}," +
-        " streamPosition={}, nextReadPosition={}, policy={}",
-        getUri(), reason, targetPos, contentRangeFinish, length,  pos, nextReadPos,
-        getInputPolicy());
+    if (LOG.isDebugEnabled()) {
+      LOG.debug("reopen({}) for {} range[{}-{}], length={}," +
+          " streamPosition={}, nextReadPosition={}, policy={}",
+          getUri(), reason, targetPos, contentRangeFinish, length,  pos, nextReadPos,
+          getInputPolicy());
+    }
 
     GetObjectRequest request = getCallbacks().newGetRequestBuilder(getKey())
         .range(S3AUtils.formatRange(targetPos, contentRangeFinish - 1))
@@ -896,8 +898,10 @@ public class S3AInputStream extends ObjectInputStream implements CanSetReadahead
             () -> readCombinedRangeAndUpdateChildren(combinedFileRange, allocate));
       }
     }
-    LOG.debug("Finished submitting vectored read to threadpool" +
-            " on path {} for ranges {} ", getPathStr(), ranges);
+    if (LOG.isDebugEnabled()) {
+      LOG.debug("Finished submitting vectored read to threadpool" +
+              " on path {} for ranges {} ", getPathStr(), ranges);
+    }
   }
 
   /**

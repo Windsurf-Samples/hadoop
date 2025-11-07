@@ -1493,7 +1493,9 @@ public abstract class AbstractS3ACommitter extends PathOutputCommitter
     Configuration conf = context.getConf();
     String reportDir = conf.getTrimmed(OPT_SUMMARY_REPORT_DIR, "");
     if (reportDir.isEmpty()) {
-      LOG.debug("No summary directory set in " + OPT_SUMMARY_REPORT_DIR);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("No summary directory set in " + OPT_SUMMARY_REPORT_DIR);
+      }
       return null;
     }
     LOG.debug("Summary directory set to {}", reportDir);

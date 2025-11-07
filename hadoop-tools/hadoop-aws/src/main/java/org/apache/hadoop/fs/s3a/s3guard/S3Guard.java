@@ -86,9 +86,11 @@ public final class S3Guard {
     switch (classname) {
     case NULL_METADATA_STORE:
       // harmless
-      LOG.debug("Ignoring S3Guard store option of {} -no longer needed " +
-              "Origin {}",
-          NULL_METADATA_STORE, origin);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("Ignoring S3Guard store option of {} -no longer needed " +
+                "Origin {}",
+            NULL_METADATA_STORE, origin);
+      }
       break;
     case S3GUARD_METASTORE_LOCAL:
       // used in some libraries (e.g. hboss) to force a consistent s3 in a test

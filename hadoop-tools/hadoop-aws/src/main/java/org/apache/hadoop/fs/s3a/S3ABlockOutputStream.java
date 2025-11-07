@@ -293,8 +293,10 @@ class S3ABlockOutputStream extends OutputStream implements
     // create that first block. This guarantees that an open + close sequence
     // writes a 0-byte entry.
     createBlockIfNeeded();
-    LOG.debug("Initialized S3ABlockOutputStream for {}" +
-        " output to {}", key, activeBlock);
+    if (LOG.isDebugEnabled()) {
+      LOG.debug("Initialized S3ABlockOutputStream for {}" +
+          " output to {}", key, activeBlock);
+    }
   }
 
   /**
@@ -933,8 +935,10 @@ class S3ABlockOutputStream extends OutputStream implements
               key,
               builder.putOptions));
 
-      LOG.debug("Initiated multi-part upload for {} with " +
-          "id '{}'", writeOperationHelper, uploadId);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("Initiated multi-part upload for {} with " +
+            "id '{}'", writeOperationHelper, uploadId);
+      }
       progressListener.progressChanged(TRANSFER_MULTIPART_INITIATED_EVENT, 0);
     }
 
