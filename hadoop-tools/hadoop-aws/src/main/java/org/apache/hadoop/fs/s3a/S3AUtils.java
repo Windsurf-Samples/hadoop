@@ -1755,9 +1755,11 @@ public final class S3AUtils {
       LOG.debug("Configuration classloader set to S3AFileSystem classloader: {}", classLoader);
       conf.setClassLoader(classLoader);
     } else {
-      LOG.debug("Configuration classloader not changed, support classes needed will be loaded " +
-                      "from the classloader that instantiated the Configuration object: {}",
-              conf.getClassLoader());
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("Configuration classloader not changed, support classes needed will be loaded " +
+                        "from the classloader that instantiated the Configuration object: {}",
+                conf.getClassLoader());
+      }
     }
   }
 

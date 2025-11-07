@@ -547,7 +547,9 @@ public final class ActiveAuditManagerS3A
       } else {
         // warn/log and continue without switching.
         WARN_OF_SPAN_TYPE.warn(NOT_A_WRAPPED_SPAN + ": {}", span);
-        LOG.debug(NOT_A_WRAPPED_SPAN + ": {}", span);
+        if (LOG.isDebugEnabled()) {
+          LOG.debug(NOT_A_WRAPPED_SPAN + ": {}", span);
+        }
       }
     }
     return span;

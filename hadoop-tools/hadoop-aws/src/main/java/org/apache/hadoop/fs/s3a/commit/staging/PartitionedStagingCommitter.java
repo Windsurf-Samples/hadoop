@@ -221,8 +221,10 @@ public class PartitionedStagingCommitter extends StagingCommitter {
         .suppressExceptions(false)
         .executeWith(commitContext.getOuterSubmitter())
         .run(partitionPath -> {
-          LOG.debug("{}: removing partition path to be replaced: " +
-              getRole(), partitionPath);
+          if (LOG.isDebugEnabled()) {
+            LOG.debug("{}: removing partition path to be replaced: {}",
+                getRole(), partitionPath);
+          }
           fs.delete(partitionPath, true);
         });
   }

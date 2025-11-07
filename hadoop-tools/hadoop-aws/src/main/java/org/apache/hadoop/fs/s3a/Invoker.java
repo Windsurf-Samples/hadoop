@@ -613,10 +613,11 @@ public class Invoker {
         IOException exception,
         int retries,
         boolean idempotent) {
-      LOG.debug("{}: " + exception, text);
-      if (retries == 1) {
-        // stack on first attempt, to keep noise down
-        LOG.debug("{}: " + exception, text, exception);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("{}: " + exception, text);
+        if (retries == 1) {
+          LOG.debug("{}: " + exception, text, exception);
+        }
       }
     }
   };

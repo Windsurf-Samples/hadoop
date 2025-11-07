@@ -641,7 +641,9 @@ public class S3AInstrumentation implements Closeable, MetricsSource,
     if (gauge != null) {
       gauge.incr(count);
     } else {
-      LOG.debug("No Gauge: "+ op);
+      if (LOG.isDebugEnabled()) {
+        LOG.debug("No Gauge: " + op);
+      }
     }
   }
 
