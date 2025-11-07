@@ -1192,6 +1192,49 @@ with different version numbers:
 [INFO] |  +- software.amazon.awssdk:bundle:jar:2.23.5:compile
 [INFO] |  \- org.wildfly.openssl:wildfly-openssl:jar:1.1.3.Final:compile
 ```
+
+### Automated Validation Tools
+
+To streamline the AWS SDK upgrade validation process, automated tools are available
+in `hadoop-tools/hadoop-aws/dev-support/`:
+
+#### Quick Validation
+
+Run the checklist automation tool to perform all automated checks:
+
+```bash
+cd hadoop-tools/hadoop-aws/dev-support
+python3 validate-aws-sdk-checklist.py
+```
+
+This tool will:
+- Verify SDK version is updated in the parent POM
+- Flag NOTICE.txt and LICENSE.binary for manual review
+- Run dependency tree validation
+- Execute TestAWSV2SDK to check for unshaded classes
+- Provide a summary report
+
+#### Individual Tools
+
+You can also run individual validation tools:
+
+**Dependency Tree Validation:**
+```bash
+python3 validate-aws-sdk-dependencies.py
+```
+
+**Unshaded Classes Check:**
+```bash
+cd hadoop-tools/hadoop-aws
+mvn test -Dtest=TestAWSV2SDK
+```
+
+The TestAWSV2SDK test will now **fail** if any unshaded classes are detected,
+rather than just logging warnings.
+
+For complete documentation on these tools, see the
+[dev-support README](../../dev-support/README.md).
+
 ### Basic command line regression testing
 
 We need a run through of the CLI to see if there have been changes there

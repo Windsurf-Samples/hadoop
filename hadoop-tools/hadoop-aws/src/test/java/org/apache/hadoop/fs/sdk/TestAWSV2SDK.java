@@ -67,6 +67,9 @@ public class TestAWSV2SDK extends AbstractHadoopTestBase {
     if (!unshadedClasses.isEmpty()) {
       LOG.warn("Unshaded Classes Found :{}", unshadedClasses.size());
       LOG.warn("List of unshaded classes:{}", unshadedClasses);
+      assertThat(unshadedClasses)
+              .as("AWS SDK bundle should not contain unshaded classes. Found: " + unshadedClasses.size())
+              .isEmpty();
     } else {
       LOG.info("No Unshaded classes found in the sdk.");
     }
