@@ -339,11 +339,41 @@ mvn clean compile -Pnative -DskipTests
    - JNI header generation compatibility
    - Native library linking with Java 17 runtime
 
+**Existing Java 17 Compatibility Patterns in Codebase:**
+
+The codebase already contains several Java 17 compatibility implementations:
+
+1. **Security Manager Deprecation (JEP 411):**
+   - Location: `hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/util/SubjectUtil.java`
+   - Implementation: Uses `MethodHandle` reflection to support both Java 8 `Subject.doAs()` and Java 18+ `Subject.callAs()`
+   - Pattern: Runtime detection of available APIs (lines 59-66, 96-105)
+   - This ensures compatibility across Java 8, 11, 17, and 18+ without compilation errors
+
+2. **JPMS Module Access Configuration:**
+   - MapReduce already configured with `mapreduce.jvm.add-opens-as-default` flag
+   - Location: `hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/resources/mapred-default.xml` (lines 1824-1833)
+   - Purpose: Enables JDK17+ reflection access for MapReduce jobs
+   - This flag works in conjunction with the JPMS flags already configured in pom.xml and hadoop-functions.sh
+
+3. **Guava API Migration:**
+   - Project enforces using `java.nio.charset.StandardCharsets` instead of Guava's `Charsets`
+   - Enforcement: `pom.xml` lines 249-254 (forbidden-apis configuration)
+   - Reason: Reduces dependency on Guava internals, improves Java 17+ compatibility
+   - Also enforces JUnit5 over JUnit4 (pom.xml lines 326-330)
+
+4. **Historical Java Version Migration:**
+   - Hadoop 3.0 previously migrated from Java 7 to Java 8
+   - Documentation: `hadoop-common-project/hadoop-common/src/site/markdown/release/3.0.0-alpha1/RELEASENOTES.3.0.0-alpha1.md` (lines 1572-1575)
+   - This provides precedent and patterns for major Java version upgrades
+
 **Troubleshooting Strategy:**
 - Address errors module by module
 - Check for use of removed APIs (e.g., `Thread.destroy()`, `Runtime.runFinalizersOnExit()`)
+- Security Manager usage: Follow SubjectUtil.java pattern for deprecated APIs
 - Verify reflection code works with stricter access controls
+- For JPMS violations: Add to extraJavaTestArgs in pom.xml and hadoop_finalize_jpms_opts in hadoop-functions.sh
 - Test native code compilation separately if issues arise
+- Reference existing compatibility patterns (SubjectUtil, mapreduce.jvm.add-opens-as-default) for similar issues
 
 #### Task 4.4: Run Checkstyle (if applicable)
 ```bash
@@ -621,9 +651,11 @@ Based on the complexity and scope of this upgrade:
 
 ### External References
 - [JEP 396: Strongly Encapsulate JDK Internals by Default](https://openjdk.org/jeps/396)
+- [JEP 411: Deprecate the Security Manager for Removal](https://openjdk.org/jeps/411)
 - [Java 17 Release Notes](https://www.oracle.com/java/technologies/javase/17-relnote-issues.html)
 - [Java 17 Migration Guide](https://docs.oracle.com/en/java/javase/17/migrate/getting-started.html)
 - [Apache Hadoop Documentation](https://hadoop.apache.org/docs/current/)
+- [Hadoop 3.0 Java 8 Migration](https://hadoop.apache.org/docs/r3.0.0-alpha1/hadoop-project-dist/hadoop-common/releasenotes.html)
 
 ---
 
@@ -639,6 +671,10 @@ Based on the complexity and scope of this upgrade:
 
 ---
 
-**Document Version:** 1.0  
+**Document Version:** 1.1  
 **Last Updated:** November 7, 2025  
+**Changelog:**
+- v1.1: Added existing Java 17 compatibility patterns documentation (Security Manager, JPMS, Guava migration)
+- v1.0: Initial comprehensive upgrade plan
+
 **Next Review:** After Phase 4 completion
