@@ -21,11 +21,13 @@ package org.apache.hadoop.fs.s3a.impl;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.fs.FSDataInputStream;
@@ -77,6 +79,7 @@ import static org.apache.hadoop.test.LambdaTestUtils.intercept;
  * However, it is also important to have a non-brittle FS for creating the test file
  * and teardown, again, this makes for a flaky test.
  */
+@Timeout(value = 15, unit = TimeUnit.MINUTES)
 public class ITestConnectionTimeouts extends AbstractS3ATestBase {
 
   /**

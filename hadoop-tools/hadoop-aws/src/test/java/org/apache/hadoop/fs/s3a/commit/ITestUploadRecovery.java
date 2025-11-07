@@ -31,11 +31,14 @@ import org.assertj.core.api.Assumptions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.core.interceptor.Context;
+
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.hadoop.conf.Configuration;
@@ -80,6 +83,7 @@ import static org.apache.hadoop.test.LambdaTestUtils.intercept;
  * <p>
  * Fault injection is implemented in {@link SdkFaultInjector}.
  */
+@Timeout(value = 15, unit = TimeUnit.MINUTES)
 @ParameterizedClass(name="buffer={0}-commit-test={1}")
 @MethodSource("params")
 public class ITestUploadRecovery extends AbstractS3ACostTest {

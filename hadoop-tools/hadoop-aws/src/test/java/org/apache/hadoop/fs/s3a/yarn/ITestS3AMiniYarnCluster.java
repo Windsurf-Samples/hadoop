@@ -92,10 +92,13 @@ public class ITestS3AMiniYarnCluster extends AbstractS3ATestBase {
   @AfterEach
   @Override
   public void teardown() throws Exception {
-    if (yarnCluster != null) {
-      yarnCluster.stop();
+    try {
+      if (yarnCluster != null) {
+        yarnCluster.stop();
+      }
+    } finally {
+      super.teardown();
     }
-    super.teardown();
   }
 
   @Test
@@ -133,11 +136,16 @@ public class ITestS3AMiniYarnCluster extends AbstractS3ATestBase {
     String outputAsStr = readStringFromFile(new Path(output, "part-r-00000"));
     Map<String, Integer> resAsMap = getResultAsMap(outputAsStr);
 
-    assertEquals(4, resAsMap.size());
-    assertEquals(1, (int) resAsMap.get("first"));
-    assertEquals(1, (int) resAsMap.get("second"));
-    assertEquals(1, (int) resAsMap.get("third"));
-    assertEquals(3, (int) resAsMap.get("line"));
+    assertEquals(4, resAsMap.size(),
+        "Word count should have 4 unique words");
+    assertEquals(1, (int) resAsMap.get("first"),
+        "Word 'first' should appear 1 time");
+    assertEquals(1, (int) resAsMap.get("second"),
+        "Word 'second' should appear 1 time");
+    assertEquals(1, (int) resAsMap.get("third"),
+        "Word 'third' should appear 1 time");
+    assertEquals(3, (int) resAsMap.get("line"),
+        "Word 'line' should appear 3 times");
   }
 
   /**

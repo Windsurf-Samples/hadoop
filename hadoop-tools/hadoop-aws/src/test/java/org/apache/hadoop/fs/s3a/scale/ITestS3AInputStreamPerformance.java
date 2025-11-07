@@ -153,19 +153,25 @@ public class ITestS3AInputStreamPerformance extends S3AScaleTestBase {
   @AfterEach
   public void cleanup() {
     describe("cleanup");
-    IOUtils.closeStream(in);
-    if (in != null) {
-      final IOStatistics stats = in.getIOStatistics();
-      LOG.info("Stream statistics {}",
-          ioStatisticsToPrettyString(stats));
-      IOSTATS.aggregate(stats);
-    }
-    if (s3aFS != null) {
-      final IOStatistics stats = s3aFS.getIOStatistics();
-      LOG.info("FileSystem statistics {}",
-          ioStatisticsToPrettyString(stats));
-      FILESYSTEM_IOSTATS.aggregate(stats);
-      IOUtils.closeStream(s3aFS);
+    try {
+      IOUtils.closeStream(in);
+      if (in != null) {
+        final IOStatistics stats = in.getIOStatistics();
+        LOG.info("Stream statistics {}",
+            ioStatisticsToPrettyString(stats));
+        IOSTATS.aggregate(stats);
+      }
+    } finally {
+      if (s3aFS != null) {
+        try {
+          final IOStatistics stats = s3aFS.getIOStatistics();
+          LOG.info("FileSystem statistics {}",
+              ioStatisticsToPrettyString(stats));
+          FILESYSTEM_IOSTATS.aggregate(stats);
+        } finally {
+          IOUtils.closeStream(s3aFS);
+        }
+      }
     }
   }
 
